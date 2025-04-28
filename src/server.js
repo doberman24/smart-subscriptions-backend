@@ -1,21 +1,15 @@
 require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
+const App = require('./App');
+const Routes = require('./routes');
 
 const connectDB = require('./config/db');
-const Routes = require('./routes');
 connectDB();
 
+const app = new App(
+    process.env.PORT || 3001,
+    process.env.HOST,
+    process.env.CLIENT_URL,
+    new Routes()
+);
 
-const PORT = process.env.PORT || 3001;
-const HOST = process.env.HOST;
-
-const server = express();
-server.use(cors());
-
-server.use('/api', new Routes().router);
-
-
-server.listen(PORT, HOST, err => {
-    err ? console.log(err) : console.log(`Listen port ${PORT}`);
-});
+app.listen();

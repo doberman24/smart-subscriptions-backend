@@ -2,9 +2,8 @@ const { Router } = require('express');
 const TestController = require('../controllers/TestController');
 
 module.exports = class Routes {
-    router = new Router()
-
     constructor() {
+        this.router = Router()
         this.testController = new TestController();
         this.initRoutes();
     }
