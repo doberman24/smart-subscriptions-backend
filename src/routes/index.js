@@ -1,14 +1,14 @@
 const { Router } = require('express');
-const TestController = require('../controllers/TestController');
+const AuthRotes = require('./auth.routes');
 
 module.exports = class Routes {
     constructor() {
         this.router = Router()
-        this.testController = new TestController();
+        this.authRotes = new AuthRotes(this.router);
         this.initRoutes();
     }
 
     initRoutes() {
-        this.router.get('/', this.testController.initController.bind(this.testController));
+        this.authRotes.initRegRoute();
     }
 };

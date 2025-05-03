@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 
 module.exports = class App {
-    constructor(port, host, url, routes) {
+    constructor(port, host, url, connectDB, routes) {
         this.port = port;
         this.host = host;
         this.server = express();
@@ -10,7 +10,9 @@ module.exports = class App {
             origin: url || '*',
             credential: true,
         }
-
+        this.connectDB = connectDB;
+        
+        connectDB.connect();
         this.initMiddlewares();
         this.initRoutes(routes);
     };
