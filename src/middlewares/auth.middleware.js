@@ -2,17 +2,18 @@ require('dotenv').config();
 const jwt = require('jsonwebtoken')
 
 module.exports = (req, res, next) => {
-    console.log(req.headers.authorization);
+    // console.log(req.headers.authorization);
     try {
         const token = req.headers.authorization?.split(' ')[1];
         if (!token) {
             return res.status(401).json('Вы не авторизованы');
         }
         const decodedData = jwt.verify(token, process.env.SECRET_KEY);
-        req.user= decodedData;
+        req.user = decodedData;
+        console.log('correct jwt');
         next();
     } catch (error) {
-        console.log(error);
+        console.error(error.message);
         return res.status(401).json('Ошибка подключения');
     }
 

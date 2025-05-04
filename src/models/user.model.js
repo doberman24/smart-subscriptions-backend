@@ -5,10 +5,15 @@ const userSchema = new mongoose.Schema({
     email: {type: String, required: true},
     password: {type: String, required: true},
     name: {type: String, default: ''},
-    notifyEnabled: {type: Boolean, default: false},
+    avatarUrl: {type: String, default: ''},
+    reminders: {type: Boolean, default: false},
+    emailReminders: {type: Boolean, default: false},
+    smsReminders: {type: Boolean, default: false},
+    reminderDaysBefore: {type: Number, default: 3},
+    preferredHour: {type: String, default: '10:00'},
     createdAt: {type: Date, required: true, default: Date.now},
     updatedAt: {type: Date, default: null},
-    twoFactorEnabled: {type: Boolean, default: false},
+    twoFactorAuth: {type: Boolean, default: false},
     lastPasswordChange: {type: Date, default: null},
 });
 
@@ -26,4 +31,8 @@ const findUser = async (login) => {
     return await UserModel.findOne({login});
 }
 
-module.exports = { createUser, findUser };
+const findUserById = async (id) => {
+    return await UserModel.findById(id);
+}
+
+module.exports = { createUser, findUser, findUserById };

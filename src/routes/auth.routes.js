@@ -1,5 +1,4 @@
 const AuthController = require('../controllers/auth.controller');
-const authMiddleware = require('../middlewares/auth.middleware');
 
 module.exports = class AuthRotes {
   constructor(router) {

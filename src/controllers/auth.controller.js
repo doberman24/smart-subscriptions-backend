@@ -14,7 +14,7 @@ module.exports = class AuthController {
             return res.status(401).json({error: 'Пароли не совпадают'});
         }
         const response =  await this.authService.regService(req.body);
-        return response.error ? res.status(403).json(response) : res.json(response);
+        return response.error ? res.status(403).json(response) : res.status(200).json(response);
     };
 
     async login(req, res) {

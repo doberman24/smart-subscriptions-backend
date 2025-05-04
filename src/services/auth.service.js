@@ -15,7 +15,8 @@ module.exports = class AuthService {
         if(!userFind) {
             await createUser(userData);
             const currentUser = await findUser(userData.login);
-            return {message: 'Регистрация прошла успешно', currentUser};
+            const token = this.generateToken.generateAccessToken(currentUser._id);
+            return {message: 'Регистрация прошла успешно', token: token};
         }
         return {error: 'Аккаунт с таким логином уже существует'};
     }
