@@ -35,4 +35,12 @@ const findUserById = async (id) => {
     return await UserModel.findById(id);
 }
 
-module.exports = { createUser, findUser, findUserById };
+const updateData = async (id, updateFields) => {
+    return await UserModel.findOneAndUpdate(
+        {_id: id},
+        {$set: updateFields},
+        {new: true}
+    );
+}
+
+module.exports = { createUser, findUser, findUserById, updateData };
