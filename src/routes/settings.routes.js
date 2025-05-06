@@ -10,5 +10,6 @@ module.exports = class NavigateRoutes {
   initRoute() {
     this.router.get('/settings', authMiddleware, this.SettingsController.getUserData.bind(this.SettingsController));
     this.router.patch('/settings', authMiddleware, this.SettingsController.updateUserData.bind(this.SettingsController));
+    this.router.delete('/settings', authMiddleware, this.SettingsController.deleteUserData.bind(this.SettingsController));
   }
 }

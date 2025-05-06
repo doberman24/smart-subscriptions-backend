@@ -1,4 +1,4 @@
-const { findUserById, updateData } = require("../models/user.model")
+const { findUserById, updateData, deleteData } = require("../models/user.model")
 
 module.exports = class UserService {
   constructor() {
@@ -31,6 +31,19 @@ module.exports = class UserService {
       return {error: 'Ошибка сохранения данных'};
     }
   };
+
+  async deleteUser(id) {
+    try {
+      if (!id) {
+        return {error: 'Ошибка. Некорректный ID пользователя'};
+      }
+      return await deleteData(id);
+    } catch (error) {
+      console.error(error.message);
+      return {error: 'Ошибка сохранения данных'};
+    }
+  };
+  
 
   setStructureUser(notStructUser) {
     const structUser = {

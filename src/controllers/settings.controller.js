@@ -19,7 +19,12 @@ module.exports = class SettingsController {
     }
     const user = await this.userService.updateUserData(req.user.id, req.body);
     this.response = user;
-    return res.status(200).json(this.response);
-    // return res.status(200).json({message: 'Данные успешно обновлены'});
+    return res.status(200).json({message: 'Данные успешно обновлены', ...this.response});
+  }
+
+  async deleteUserData(req, res) {
+    const data = await this.userService.deleteUser(req.user.id);
+    console.log(data);
+    return res.json(data);    
   }
 }

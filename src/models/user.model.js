@@ -43,4 +43,11 @@ const updateData = async (id, updateFields) => {
     );
 }
 
-module.exports = { createUser, findUser, findUserById, updateData };
+const deleteData = async (id) => {
+    await UserModel.deleteOne({_id: id});
+    // await SubscriptionModel.deleteMany({id});
+    // await NotificationModel.deleteMany({id});
+    return await UserModel.findById(id);
+}
+
+module.exports = { createUser, findUser, findUserById, updateData, deleteData };
