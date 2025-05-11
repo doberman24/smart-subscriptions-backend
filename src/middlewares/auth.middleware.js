@@ -6,7 +6,7 @@ module.exports = (req, res, next) => {
     try {
         const token = req.headers.authorization?.split(' ')[1];
         if (!token) {
-            return res.status(401).json('Вы не авторизованы');
+            return res.status(401).json({error: 'Вы не авторизованы'});
         }
         const decodedData = jwt.verify(token, process.env.SECRET_KEY);
         req.user = decodedData;
@@ -14,7 +14,7 @@ module.exports = (req, res, next) => {
         next();
     } catch (error) {
         console.error(error.message);
-        return res.status(401).json('Ошибка подключения');
+        return res.status(401).json({error: 'Ошибка подключения'});
     }
 
 }
