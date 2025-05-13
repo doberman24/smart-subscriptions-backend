@@ -1,4 +1,5 @@
 const { findUserById, updateData, deleteData } = require("../models/user.model")
+const bcrypt = require('bcrypt');
 
 module.exports = class UserService {
   constructor() {
@@ -19,10 +20,21 @@ module.exports = class UserService {
     }
   }
 
-  async updateUserData(id, changeDataUser) {
+  async updateUserData(id, changeDataUser, newPass = null) {
     try {
       if (!id) {
         return {error: 'Ошибка. Некорректный ID пользователя'};
+      }
+      if (newPass) {
+        const checkUser = await findUserById(id);
+        const validPassword = bcrypt.compareSync(changeDataUser.password, checkUser.password);
+        if (!validPassword) {
+          return {message: 'Вы ввели неверный пароль'};
+        }
+        const hashPassword = await bcrypt.hash(newPass, 10);
+        const lastPasswordChange = new Date();
+        changeDataUser.password = hashPassword;
+        changeDataUser.lastPasswordChange = lastPasswordChange;
       }
       this.changeData = await updateData(id, changeDataUser);
       return this.setStructureUser(this.changeData);
