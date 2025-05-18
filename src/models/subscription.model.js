@@ -29,4 +29,11 @@ const getSubscriptionsList = async (id) => {
     return await SubscriptionModel.find({userId: id});
 };
 
-module.exports = {createSubscription, getSubscriptionsList};
+const deleteSubscription = async (idCard, idUser) => {
+    const objectCardId = new mongoose.Types.ObjectId(idCard);
+    const objectUserId = new mongoose.Types.ObjectId(idUser);
+    await SubscriptionModel.deleteOne({_id: objectCardId});
+    return await SubscriptionModel.find({userId: objectUserId});
+}
+
+module.exports = {createSubscription, getSubscriptionsList, SubscriptionModel, deleteSubscription};

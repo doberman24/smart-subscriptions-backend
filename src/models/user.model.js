@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { SubscriptionModel } = require("./subscription.model");
 
 const userSchema = new mongoose.Schema({
     login: {type: String, required: true, unique: true},
@@ -44,10 +45,11 @@ const updateData = async (id, updateFields) => {
 }
 
 const deleteData = async (id) => {
-    await UserModel.deleteOne({_id: id});
-    // await SubscriptionModel.deleteMany({id});
+    const objectId = new mongoose.Types.ObjectId(id);
+    await UserModel.deleteOne({_id: objectId});
+    await SubscriptionModel.deleteMany({userId: objectId});
     // await NotificationModel.deleteMany({id});
-    return await UserModel.findById(id);
+    return await UserModel.findById(objectId);
 }
 
 module.exports = { createUser, findUser, findUserById, updateData, deleteData };

@@ -1,6 +1,6 @@
 const UserService = require('../services/user.service')
 
-module.exports = class SettingsController {
+module.exports = class UserController {
   constructor() {
     this.userService = new UserService();
     this.response = {message: null, userData: {}};
@@ -16,7 +16,6 @@ module.exports = class SettingsController {
   async updateUserData(req, res) {
     if (Object.keys(req.body).length === 0) {
       this.response.message = 'Изменения не вносились. Сохранять нечего'; 
-      console.log(this.response);
       return res.status(200).json(this.response);
     }
     if (req.body.password !== undefined && req.body.passwordNew !== undefined && req.body.confirmPass !== undefined) {
@@ -32,7 +31,6 @@ module.exports = class SettingsController {
     const user = await this.userService.updateUserData(req.user.id, req.body);
     this.response.message = 'Данные успешно обновлены';
     this.response.userData = user;
-    console.log(this.response);
     return res.status(200).json(this.response);
   }
 
@@ -49,7 +47,6 @@ module.exports = class SettingsController {
 
   async deleteUserData(req, res) {
     const data = await this.userService.deleteUser(req.user.id);
-    console.log(data);
     return res.json(data);    
   }
 }
