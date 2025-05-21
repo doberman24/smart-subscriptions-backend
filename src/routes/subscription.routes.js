@@ -11,5 +11,6 @@ module.exports = class SubscriptionRoutes {
         this.router.post('/subscriptions', authMiddleware, this.subscriptionController.addNewSubscription.bind(this.subscriptionController));
         this.router.get('/subscriptions', authMiddleware, this.subscriptionController.getSubscriptionsData.bind(this.subscriptionController));
         this.router.delete('/subscriptions/:id', authMiddleware, this.subscriptionController.deleteSubscriptionData.bind(this.subscriptionController));
+        this.router.put('/subscriptions/:id', authMiddleware, this.subscriptionController.updateSubscriptionData.bind(this.subscriptionController));
     }
 }

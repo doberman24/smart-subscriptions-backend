@@ -1,4 +1,4 @@
-const {createSubscription, getSubscriptionsList, deleteSubscription} = require('../models/subscription.model');
+const {createSubscription, getSubscriptionsList, deleteSubscription, getOneSubscription, updateSubscription} = require('../models/subscription.model');
 
 module.exports = class SubscriptionService {
   constructor() {
@@ -12,7 +12,7 @@ module.exports = class SubscriptionService {
     this.subscriptionsData = await getSubscriptionsList(userId);
     this.message = 'Подписка успешно добавлена';
     return {subscriptionsData: this.setStructureSubscription(this.subscriptionsData), message: this.message};
-  }
+  };
 
   async getSubscriptions(userId) {
     try {
@@ -25,7 +25,33 @@ module.exports = class SubscriptionService {
       console.error(error.message);
       return {error: 'Ошибка доступа к данным пользователя'};
     }
-  }
+  };
+
+  async getOneSub(idCard, idUser) {
+    try {
+      if (!idCard || !idUser) {
+        return {error: 'Ошибка поиска подписки'};
+      }
+      this.subscriptionsData = await getOneSubscription(idCard, idUser);
+      return this.setStructureSubscription([this.subscriptionsData]);
+    } catch (error) {
+      console.error(error.message);
+      return {error: 'Ошибка доступа к данным'};
+    }
+  };
+
+  async updateSub(idCard, idUser, data) {
+    try {
+      if (!idCard || !idUser) {
+        return {error: 'Ошибка поиска подписки'};
+      }
+      this.subscriptionsData = await updateSubscription(idCard, idUser, data);
+      return this.setStructureSubscription(this.subscriptionsData);
+    } catch (error) {
+      console.error(error.message);
+      return {error: 'Ошибка доступа к данным'};
+    }
+  };
 
   async deleteSub(idCard, idUser) {
     try {
@@ -38,7 +64,7 @@ module.exports = class SubscriptionService {
       console.error(error.message);
       return {error: 'Ошибка доступа к данным'};
     }
-  }
+  };
 
   setStructureSubscription(subscription) {
     const structSubscription = subscription.map((item) => ({
@@ -52,5 +78,5 @@ module.exports = class SubscriptionService {
       paidStatus: item.paidStatus,
     }));
     return structSubscription;
-  }
+  };
 }
