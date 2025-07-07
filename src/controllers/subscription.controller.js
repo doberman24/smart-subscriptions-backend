@@ -30,6 +30,7 @@ module.exports = class SubscriptionController {
         const {id: newId, ...newData} = req.body;
         const {id: oldId, ...oldData} = oldSub[0];
         oldData.nextPaymentDate = new Date(oldData.nextPaymentDate).toISOString().slice(0, 10);
+        oldData.paidDate = new Date(oldData.paidDate).toISOString().slice(0, 10);
         if (Object.entries(oldData).every(([key, value]) => value == newData[key])) {
             return res.status(200).json({message: 'Изменения не вносились. Сохранять нечего.', subscriptionsData: subscriptions});
         };

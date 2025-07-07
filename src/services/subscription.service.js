@@ -76,6 +76,7 @@ module.exports = class SubscriptionService {
       category: item.category,
       activityStatus: item.activityStatus,
       paidStatus: item.paidStatus,
+      paidDate: item.paidDate,
     }));
     return structSubscription;
   };

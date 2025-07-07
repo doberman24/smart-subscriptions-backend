@@ -16,6 +16,10 @@ const userSchema = new mongoose.Schema({
     updatedAt: {type: Date, default: null},
     twoFactorAuth: {type: Boolean, default: false},
     lastPasswordChange: {type: Date, default: null},
+    analyticsFilters: {
+        period: {type: String, default: 'month'},
+        category: {type: String, default: 'all'},
+    },
 });
 
 const UserModel = mongoose.model('User', userSchema);

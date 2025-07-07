@@ -2,6 +2,7 @@ const { Router } = require('express');
 const AuthRotes = require('./auth.routes');
 const UserRoutes = require('./user.routes');
 const SubscriptionsRoutes = require('./subscription.routes');
+const AnalyticsRoutes = require('./analytics.routes');
 
 module.exports = class Routes {
     constructor() {
@@ -9,6 +10,7 @@ module.exports = class Routes {
         this.authRotes = new AuthRotes(this.router);
         this.userRoutes = new UserRoutes(this.router);
         this.subscriptionsRoutes = new SubscriptionsRoutes(this.router);
+        this.analyticsRoutes = new AnalyticsRoutes(this.router);
         this.initRoutes();
     }
 
@@ -16,5 +18,6 @@ module.exports = class Routes {
         this.authRotes.initRegRoute();
         this.userRoutes.initRoute();
         this.subscriptionsRoutes.initRoute();
+        this.analyticsRoutes.initRoute();
     }
 };
