@@ -50,7 +50,6 @@ const updateSubscription = async (idCard, idUser, updateFields) => {
         {$set: updateFields},
         {new: true}
     );
-    return await SubscriptionModel.find({userId: objectUserId});
 }
 
 const deleteSubscription = async (idCard, idUser) => {

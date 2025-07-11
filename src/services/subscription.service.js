@@ -1,4 +1,10 @@
-const {createSubscription, getSubscriptionsList, deleteSubscription, getOneSubscription, updateSubscription} = require('../models/subscription.model');
+const {
+  createSubscription, 
+  getSubscriptionsList, 
+  deleteSubscription, 
+  getOneSubscription, 
+  updateSubscription
+} = require('../models/subscription.model');
 
 module.exports = class SubscriptionService {
   constructor() {
@@ -11,7 +17,7 @@ module.exports = class SubscriptionService {
     await createSubscription(data);
     this.subscriptionsData = await getSubscriptionsList(userId);
     this.message = 'Подписка успешно добавлена';
-    return {subscriptionsData: this.setStructureSubscription(this.subscriptionsData), message: this.message};
+    return {subscriptionsData: await this.setStructureSubscription(this.subscriptionsData), message: this.message};
   };
 
   async getSubscriptions(userId) {
@@ -20,7 +26,7 @@ module.exports = class SubscriptionService {
         return {error: 'Ошибка. Некорректный ID пользователя'};
       }
       this.subscriptionsData = await getSubscriptionsList(userId);
-      return this.setStructureSubscription(this.subscriptionsData);
+      return await this.setStructureSubscription(this.subscriptionsData);
     } catch (error) {
       console.error(error.message);
       return {error: 'Ошибка доступа к данным пользователя'};
@@ -33,7 +39,7 @@ module.exports = class SubscriptionService {
         return {error: 'Ошибка поиска подписки'};
       }
       this.subscriptionsData = await getOneSubscription(idCard, idUser);
-      return this.setStructureSubscription([this.subscriptionsData]);
+      return await this.setStructureSubscription([this.subscriptionsData]);
     } catch (error) {
       console.error(error.message);
       return {error: 'Ошибка доступа к данным'};
@@ -41,12 +47,28 @@ module.exports = class SubscriptionService {
   };
 
   async updateSub(idCard, idUser, data) {
+    if (!idCard || !idUser) {
+      return {error: 'Ошибка поиска подписки'};
+    }
+    const oldSub = await this.getOneSub(idCard, idUser);
+    if (!oldSub.length) return oldSub;
+
     try {
-      if (!idCard || !idUser) {
-        return {error: 'Ошибка поиска подписки'};
+      const {id: newId, ...newData} = data;
+      const {id: oldId, ...oldData} = oldSub[0];
+      oldData.nextPaymentDate = new Date(oldData.nextPaymentDate).toISOString().slice(0, 10);
+      oldData.paidDate = new Date(oldData.paidDate).toISOString().slice(0, 10);
+      if (Object.entries(oldData).every(([key, value]) => value == newData[key])) {
+        return false;
+      };
+      if (newData.paidStatus && !oldData.paidStatus) {
+        data.paidDate = new Date();
+        this.checkRecurrence(new Date(data.nextPaymentDate), data.recurrence);
       }
-      this.subscriptionsData = await updateSubscription(idCard, idUser, data);
-      return this.setStructureSubscription(this.subscriptionsData);
+
+      await updateSubscription(idCard, idUser, data);
+      this.subscriptionsData = await getSubscriptionsList(idUser);
+      return await this.setStructureSubscription(this.subscriptionsData);
     } catch (error) {
       console.error(error.message);
       return {error: 'Ошибка доступа к данным'};
@@ -59,25 +81,66 @@ module.exports = class SubscriptionService {
         return {error: 'Ошибка поиска подписки'};
       }
       this.subscriptionsData = await deleteSubscription(idCard, idUser);
-      return this.setStructureSubscription(this.subscriptionsData);
+      return await this.setStructureSubscription(this.subscriptionsData);
     } catch (error) {
       console.error(error.message);
       return {error: 'Ошибка доступа к данным'};
     }
   };
 
-  setStructureSubscription(subscription) {
-    const structSubscription = subscription.map((item) => ({
-      id: item._id,
-      name: item.name,
-      amount: item.amount,
-      nextPaymentDate: item.nextPaymentDate,
-      recurrence: item.recurrence,
-      category: item.category,
-      activityStatus: item.activityStatus,
-      paidStatus: item.paidStatus,
-      paidDate: item.paidDate,
+  async checkValidDataSub(subscription) {
+    const todayDate = new Date();
+
+    if (subscription.nextPaymentDate < todayDate && subscription.paidStatus) {
+      await updateSubscription(subscription._id, subscription.userId, {paidStatus: false});
+      subscription = await getOneSubscription(subscription._id, subscription.userId);
+    }
+    if (subscription.nextPaymentDate > todayDate && !subscription.paidStatus) {
+      await updateSubscription(subscription._id, subscription.userId, {paidStatus: true});
+      subscription = await getOneSubscription(subscription._id, subscription.userId);
+    }
+    if (subscription.paidDate >= subscription.nextPaymentDate) {
+      await updateSubscription(
+        subscription._id, 
+        subscription.userId, 
+        {
+          paidStatus: true, 
+          nextPaymentDate: this.checkRecurrence(subscription.nextPaymentDate, subscription.recurrence),
+        }
+      );
+      subscription = await getOneSubscription(subscription._id, subscription.userId);
+    }
+
+    return subscription;
+  }
+
+  setPaid(data) {
+    console.log(data);
+  }
+
+  async setStructureSubscription(subscriptions) {
+    const structSubscription = await Promise.all(subscriptions.map(async (item) => {
+      item = await this.checkValidDataSub(item);
+      return {
+        id: item._id,
+        name: item.name,
+        amount: item.amount,
+        nextPaymentDate: item.nextPaymentDate,
+        recurrence: item.recurrence,
+        category: item.category,
+        activityStatus: item.activityStatus,
+        paidStatus: item.paidStatus,
+        paidDate: item.paidDate,
+      }
     }));
     return structSubscription;
   };
+
+  checkRecurrence(date, recurrence) {
+    const newDate = date;
+    if(recurrence === 'monthly') newDate.setMonth(newDate.getMonth() + 1);
+    if(recurrence === 'yearly') newDate.setFullYear(newDate.getFullYear() + 1);
+    if(recurrence === 'weekly') newDate.setDate(newDate.getDate() + 7);
+    return newDate;
+  }
 }
