@@ -61,10 +61,7 @@ module.exports = class SubscriptionService {
       if (Object.entries(oldData).every(([key, value]) => value == newData[key])) {
         return false;
       };
-      if (newData.paidStatus && !oldData.paidStatus) {
-        data.paidDate = new Date();
-        this.checkRecurrence(new Date(data.nextPaymentDate), data.recurrence);
-      }
+      this.setPaid(data, newData, oldData);
 
       await updateSubscription(idCard, idUser, data);
       this.subscriptionsData = await getSubscriptionsList(idUser);
@@ -114,8 +111,17 @@ module.exports = class SubscriptionService {
     return subscription;
   }
 
-  setPaid(data) {
-    console.log(data);
+  setPaid (data, newData, oldData) {
+    if (newData.paidStatus && !oldData.paidStatus) {
+      if (newData.paidDate === oldData.paidDate) {
+        data.paidDate = new Date();
+      }
+      if (newData.nextPaymentDate === oldData.nextPaymentDate) {
+        data.nextPaymentDate = this.checkRecurrence(
+          new Date(data.nextPaymentDate), 
+          data.recurrence);
+      }
+    }  
   }
 
   async setStructureSubscription(subscriptions) {

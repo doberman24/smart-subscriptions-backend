@@ -14,6 +14,12 @@ const subscriptionSchema = new mongoose.Schema({
     activityStatus: {type: Boolean, default: true},
     paidStatus: {type: Boolean, default: true},
     paidDate: {type: Date, default: Date.now},
+    paidHistory: [
+        {
+            datePayment: {type: Date, default: Date.now},
+            amountPayment: {type: Number, default: 0},
+        }
+    ],
     currency: {type: String, default: ''},
     paymentMethod: {type: String, default: ''},
     createdAt: {type: Date, required: true, default: Date.now},
@@ -27,11 +33,6 @@ const createSubscription = async (data) => {
 };
 
 const getSubscriptionsList = async (id) => {
-//     const today = new Date();
-//     await SubscriptionModel.updateMany(
-//     { paidDate: { $exists: false } },
-//     { $set: { paidDate: today } }
-//   );
     return await SubscriptionModel.find({userId: id});
 };
 
@@ -59,6 +60,21 @@ const deleteSubscription = async (idCard, idUser) => {
     return await SubscriptionModel.find({userId: objectUserId});
 }
 
+const getFilterSubscriptions = async (category, period, idUser) => {
+    const query =  { userId: idUser };
+    if (category) query.category = category;
+    if (period) {
+        const lastDay = new Date();
+        lastDay.setMonth(lastDay.getMonth() - period);
+        query.paidHistory = {
+            $elemMatch: {
+                datePayment: {$gte: lastDay}
+            }
+        };
+    }
+    return await SubscriptionModel.find(query);
+}
+
 module.exports = {
     SubscriptionModel, 
     createSubscription, 
@@ -66,4 +82,5 @@ module.exports = {
     getOneSubscription,
     updateSubscription,
     deleteSubscription,
+    getFilterSubscriptions,
 };
