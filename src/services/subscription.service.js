@@ -56,6 +56,7 @@ module.exports = class SubscriptionService {
     try {
       const {id: newId, ...newData} = data;
       const {id: oldId, ...oldData} = oldSub[0];
+
       oldData.nextPaymentDate = new Date(oldData.nextPaymentDate).toISOString().slice(0, 10);
       oldData.paidDate = new Date(oldData.paidDate).toISOString().slice(0, 10);
       if (Object.entries(oldData).every(([key, value]) => value == newData[key])) {
@@ -121,6 +122,7 @@ module.exports = class SubscriptionService {
           new Date(data.nextPaymentDate), 
           data.recurrence);
       }
+      data.paidHistory = true;
     }  
   }
 

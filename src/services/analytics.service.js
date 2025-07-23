@@ -1,5 +1,6 @@
 const { getSubscriptionsList, getFilterSubscriptions } = require("../models/subscription.model");
 const { findUserById, updateData } = require("../models/user.model");
+const SubscriptionService = require("./subscription.service");
 
 module.exports = class AnalyticsService {
 
@@ -10,6 +11,7 @@ module.exports = class AnalyticsService {
             halfYear: 6,
             year: 12,
         };
+        this.subscriptionService = new SubscriptionService();
     }
 
     async getAnalytics(filters, userId) {
@@ -22,8 +24,10 @@ module.exports = class AnalyticsService {
 
         const subscriptions = await this.setSortSubscriptions(userId, user.analyticsFilters);
         const overview = this.calculateOverview(subscriptions, user.analyticsFilters);
+        const topSubscriptions = this.getMaxPaidSub(subscriptions);
+        const recurringPayments = await this.getRecurringSub(await getSubscriptionsList(userId));
 
-        return this.setStructureAnalytics({filters: user.analyticsFilters, subscriptions, overview});
+        return this.setStructureAnalytics({filters: user.analyticsFilters, topSubscriptions, recurringPayments, overview});
     };
 
     async setSortSubscriptions(userId, filters) {
@@ -37,32 +41,49 @@ module.exports = class AnalyticsService {
         return sortSubscriptions;
     }
 
-    getSumPayments(sortSubscriptions, {period}) {
+    calculateOverview(sortSubscriptions, {period}) {
         let mainSum = 0;
+        let minDate = new Date();
+        const numPeriod = this.periodFilter[period];
         sortSubscriptions.forEach(subscription => {
             let sum = 0;
             subscription.paidHistory.forEach(element => {
                 const lastDay = new Date();
-                if(element.datePayment >= lastDay.setMonth(lastDay.getMonth() - this.periodFilter[period] || period === 'all')) {
+                lastDay.setMonth(lastDay.getMonth() - numPeriod);
+                if(element.datePayment >= lastDay || period === 'all') {
                     sum += element.amountPayment;
+                    if (element.datePayment < minDate) {
+                        minDate = element.datePayment;
+                    }
                 }
             });
             mainSum += sum;
         });
-        return mainSum;
+
+        const totalMonth = (new Date().getFullYear() - minDate.getFullYear()) * 12 + (new Date().getMonth() - minDate.getMonth());
+        const average = period !== 'all' ? mainSum / numPeriod : totalMonth > 0 ? mainSum / totalMonth : 0;
+        const activeSub = sortSubscriptions.filter(sub => sub.activityStatus).length;
+
+        return { activeSub, totalPayments: mainSum, averageMonth: Math.ceil(average) };
     }
 
-
-    calculateOverview (subscriptions, filters) {
-        const activeSub = subscriptions.filter(sub => sub.activityStatus).length;
-        const totalPayments = this.getSumPayments(subscriptions, filters);
-        return { activeSub, totalPayments };
+    getMaxPaidSub(sortSubscriptions) {
+        const sortSubAmount = sortSubscriptions.sort((a, b) => b.amount - a.amount);
+        return sortSubAmount.slice(0, 5);
     }
 
-    setStructureAnalytics ({filters, subscriptions, overview}) {
+    async getRecurringSub(subscriptions) {
+        let sortSubPayment = subscriptions.sort((a, b) => a.nextPaymentDate - b.nextPaymentDate);
+        sortSubPayment = await this.subscriptionService.setStructureSubscription(sortSubPayment);
+        const withoutCategoryAmount = sortSubPayment.map(({category, amount, ...sub}) => sub)
+        return withoutCategoryAmount.slice(0, 5);
+    }
+
+    async setStructureAnalytics ({filters, topSubscriptions, recurringPayments, overview}) {
         const structureData = {
             filters,
-            subscriptions, 
+            topSubscriptions: await this.subscriptionService.setStructureSubscription(topSubscriptions), 
+            recurringPayments,
             overview,
         }
         return structureData;

@@ -46,9 +46,19 @@ const getOneSubscription = async (idCard, idUser) => {
 const updateSubscription = async (idCard, idUser, updateFields) => {
     const objectCardId = new mongoose.Types.ObjectId(idCard);
     const objectUserId = new mongoose.Types.ObjectId(idUser);
+    const {paidHistory, ...correctFields} = updateFields;
+    const query = {$set: {...correctFields}};
+    if (paidHistory) {
+        query.$push = {
+            paidHistory: {
+                    datePayment: updateFields.paidDate,
+                    amountPayment: updateFields.amount,
+                }
+        }
+    }
     await SubscriptionModel.findOneAndUpdate(
         {_id: objectCardId, userId: objectUserId},
-        {$set: updateFields},
+        query,            
         {new: true}
     );
 }
