@@ -3,6 +3,26 @@ const { findUserById, updateData } = require("../models/user.model");
 const SubscriptionService = require("./subscription.service");
 
 module.exports = class AnalyticsService {
+    recommendations = [
+        {
+            id: "rec_001",
+            type: "info",
+            header: "Включите или удалите неиспользуемые подписки", 
+            message: "Вы не использовали подписку 'Coursera Plus' более 3 месяцев",
+        },
+        {
+            id: "rec_002",
+            type: "warning",
+            header: "Увеличение стоимости", 
+            message: "Подписка 'Netflix' подорожала на 20%",
+        },
+        {
+            id: "rec_003",
+            type: "warning",
+            header: "Высокая стоимость", 
+            message: "Вы тратите более 2500 ₽ на категорию 'ЖКХ' в месяц",
+        },
+    ]
 
     constructor() {
         this.periodFilter = {
@@ -137,6 +157,7 @@ module.exports = class AnalyticsService {
             overview,
             categoryBreakdown,
             spendingOverTime,
+            recommendations: this.recommendations,
         }
         return structureData;
     };

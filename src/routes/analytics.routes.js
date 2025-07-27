@@ -9,5 +9,6 @@ module.exports = class AnalyticsRoutes {
 
     initRoute() {
         this.router.post('/analytics', authMiddleware, this.analyticsController.getAnalyticsData.bind(this.analyticsController));
+        this.router.get('/dashboard', authMiddleware, this.analyticsController.getSummaryInfo.bind(this.analyticsController));
     }
 }
