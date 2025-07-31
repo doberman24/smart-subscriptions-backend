@@ -10,15 +10,23 @@ module.exports = class DashboardService {
     }
 
     async getSummaryData(userId) {
-        const subscriptions = await getSubscriptionsList(userId);
-        const {topLatestSubscriptions} = this.getLastPaidSubscriptions(await this.subscriptionService.setStructureSubscription(subscriptions));
-        const overview = this.calculateOverview(subscriptions);
-        const categoryBreakdown = this.analyticsService.categoryHistoruPayment(subscriptions, {period: 'all'}).sumCategoryPayment;
-        const activeBreakdown = [
-            {category: 'active', amount: overview.activeSub},
-            {category: 'deactive', amount: overview.deactiveSub}
-        ]
-        return {topLatestSubscriptions, overview, categoryBreakdown, activeBreakdown};
+        try {
+            if (!userId) {
+                return {error: 'Ошибка. Некорректный ID пользователя'};
+            }
+            const subscriptions = await getSubscriptionsList(userId);
+            const {topLatestSubscriptions} = this.getLastPaidSubscriptions(await this.subscriptionService.setStructureSubscription(subscriptions));
+            const overview = this.calculateOverview(subscriptions);
+            const categoryBreakdown = this.analyticsService.categoryHistoruPayment(subscriptions, {period: 'all'}).sumCategoryPayment;
+            const activeBreakdown = [
+                {category: 'active', amount: overview.activeSub},
+                {category: 'deactive', amount: overview.deactiveSub}
+            ]
+            return {topLatestSubscriptions, overview, categoryBreakdown, activeBreakdown};
+        } catch (error) {
+            console.error(error.message);
+            return {error: 'Ошибка доступа к данным пользователя'};
+        }
     }
 
     getLastPaidSubscriptions(subscriptions) {

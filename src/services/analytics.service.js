@@ -35,30 +35,39 @@ module.exports = class AnalyticsService {
     }
 
     async getAnalytics(filters, userId) {
-        let user = {};
-        if (filters) {
-            user = await updateData(userId, {analyticsFilters: {...filters}});
-        } else {
-            user = await findUserById(userId);
-        }
-
-        const subscriptions = await this.setSortSubscriptions(userId, user.analyticsFilters);
-        const overview = this.calculateOverview(subscriptions, user.analyticsFilters);
-        const topSubscriptions = this.getMaxPaidSub(subscriptions);
-        const recurringPayments = await this.getRecurringSub(await getSubscriptionsList(userId));
-        const categoryBreakdown = this.categoryHistoruPayment(subscriptions, user.analyticsFilters).sumCategoryPayment;
-        const spendingOverTime = this.categoryHistoruPayment(subscriptions, user.analyticsFilters).sumDatePayment;
-        
-        return this.setStructureAnalytics(
-            {
-                filters: user.analyticsFilters, 
-                topSubscriptions, 
-                recurringPayments, 
-                overview,
-                categoryBreakdown,
-                spendingOverTime,
+        try {
+            if (!userId) {
+                return {error: 'Ошибка. Некорректный ID пользователя'};
             }
-        );
+            let user = null;
+            if (filters) {
+                if (!Object.keys(filters).length) return {error: 'Ошибка. Некорректные данные'};
+                user = await updateData(userId, {analyticsFilters: {...filters}});
+            } else {
+                user = await findUserById(userId);
+            }
+
+            const subscriptions = await this.setSortSubscriptions(userId, user.analyticsFilters);
+            const overview = this.calculateOverview(subscriptions, user.analyticsFilters);
+            const topSubscriptions = this.getMaxPaidSub(subscriptions);
+            const recurringPayments = await this.getRecurringSub(await getSubscriptionsList(userId));
+            const categoryBreakdown = this.categoryHistoruPayment(subscriptions, user.analyticsFilters).sumCategoryPayment;
+            const spendingOverTime = this.categoryHistoruPayment(subscriptions, user.analyticsFilters).sumDatePayment;
+            
+            return this.setStructureAnalytics(
+                {
+                    filters: user.analyticsFilters, 
+                    topSubscriptions, 
+                    recurringPayments, 
+                    overview,
+                    categoryBreakdown,
+                    spendingOverTime,
+                }
+            );
+        } catch (error) {
+            console.error(error.message);
+            return {error: 'Ошибка доступа к данным пользователя'};
+        }
     };
 
     async setSortSubscriptions(userId, filters) {
