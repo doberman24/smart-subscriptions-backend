@@ -18,11 +18,7 @@ module.exports = class DashboardService {
             const {topLatestSubscriptions} = this.getLastPaidSubscriptions(await this.subscriptionService.setStructureSubscription(subscriptions));
             const overview = this.calculateOverview(subscriptions);
             const categoryBreakdown = this.analyticsService.categoryHistoruPayment(subscriptions, {period: 'all'}).sumCategoryPayment;
-            const activeBreakdown = [
-                {category: 'active', amount: overview.activeSub},
-                {category: 'deactive', amount: overview.deactiveSub}
-            ]
-            return {topLatestSubscriptions, overview, categoryBreakdown, activeBreakdown};
+            return {topLatestSubscriptions, overview, categoryBreakdown};
         } catch (error) {
             console.error(error.message);
             return {error: 'Ошибка доступа к данным пользователя'};
@@ -37,13 +33,12 @@ module.exports = class DashboardService {
 
     calculateOverview(subscriptions) {
         const activeSub = subscriptions.filter(sub => sub.activityStatus).length;
-        const deactiveSub = subscriptions.filter(sub => !sub.activityStatus).length;
         const {nextPayment} = this.getLastPaidSubscriptions(subscriptions);
         const today = new Date();
         const monthlySpending = subscriptions
             .flatMap(({paidHistory}) => paidHistory.map(({datePayment, amountPayment}) => ({datePayment, amountPayment})))
             .filter(({datePayment}) => datePayment.getFullYear() === today.getFullYear() && datePayment.getMonth() === today.getMonth())
             .reduce((sum, {amountPayment}) => sum += amountPayment, 0);
-        return {activeSub, nextPayment: nextPayment.nextPaymentDate, monthlySpending, deactiveSub};
+        return {activeSub, nextPayment: nextPayment.nextPaymentDate, monthlySpending,};
     }
 }

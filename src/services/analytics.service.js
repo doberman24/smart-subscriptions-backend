@@ -53,6 +53,10 @@ module.exports = class AnalyticsService {
             const recurringPayments = await this.getRecurringSub(await getSubscriptionsList(userId));
             const categoryBreakdown = this.categoryHistoruPayment(subscriptions, user.analyticsFilters).sumCategoryPayment;
             const spendingOverTime = this.categoryHistoruPayment(subscriptions, user.analyticsFilters).sumDatePayment;
+            const activeBreakdown = [
+                {category: 'active', amount: overview.activeSub},
+                {category: 'deactive', amount: overview.deactiveSub}
+            ]
             
             return this.setStructureAnalytics(
                 {
@@ -62,6 +66,7 @@ module.exports = class AnalyticsService {
                     overview,
                     categoryBreakdown,
                     spendingOverTime,
+                    activeBreakdown,
                 }
             );
         } catch (error) {
@@ -103,8 +108,9 @@ module.exports = class AnalyticsService {
         const totalMonth = (new Date().getFullYear() - minDate.getFullYear()) * 12 + (new Date().getMonth() - minDate.getMonth());
         const average = period !== 'all' ? mainSum / numPeriod : totalMonth > 0 ? mainSum / totalMonth : 0;
         const activeSub = sortSubscriptions.filter(sub => sub.activityStatus).length;
+        const deactiveSub = sortSubscriptions.filter(sub => !sub.activityStatus).length;
 
-        return { activeSub, totalPayments: mainSum, averageMonth: Math.ceil(average) };
+        return { activeSub, totalPayments: mainSum, averageMonth: Math.ceil(average), deactiveSub };
     }
 
     categoryHistoruPayment(subscriptions, {period}) {
@@ -158,7 +164,7 @@ module.exports = class AnalyticsService {
         return withoutCategoryAmount.slice(0, 5);
     }
 
-    async setStructureAnalytics ({filters, topSubscriptions, recurringPayments, overview, categoryBreakdown, spendingOverTime}) {
+    async setStructureAnalytics ({filters, topSubscriptions, recurringPayments, overview, categoryBreakdown, spendingOverTime, activeBreakdown}) {
         const structureData = {
             filters,
             topSubscriptions: await this.subscriptionService.setStructureSubscription(topSubscriptions), 
@@ -167,6 +173,7 @@ module.exports = class AnalyticsService {
             categoryBreakdown,
             spendingOverTime,
             recommendations: this.recommendations,
+            activeBreakdown,
         }
         return structureData;
     };
