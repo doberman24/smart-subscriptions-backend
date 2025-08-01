@@ -14,6 +14,12 @@ module.exports = class SubscriptionService {
     
   async addSubscription(userId, data) {
     data.userId = userId;
+    data.paidHistory = [
+      {
+        datePayment: data.paidDate,
+        amountPayment: data.amount,
+      }
+    ];
     await createSubscription(data);
     this.subscriptionsData = await getSubscriptionsList(userId);
     this.message = 'Подписка успешно добавлена';
@@ -123,6 +129,11 @@ module.exports = class SubscriptionService {
           data.recurrence);
       }
       data.paidHistory = true;
+    }
+    if (newData.paidStatus && oldData.paidStatus && (newData.nextPaymentDate > oldData.nextPaymentDate || newData.paidDate > oldData.paidDate)) {
+      if (newData.paidDate > oldData.paidDate && newData.paidDate <= newData.nextPaymentDate || newData.nextPaymentDate > oldData.nextPaymentDate) {
+        data.paidHistory = true;
+      }
     }  
   }
 
