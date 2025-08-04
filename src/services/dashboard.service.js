@@ -17,7 +17,7 @@ module.exports = class DashboardService {
             const subscriptions = await getSubscriptionsList(userId);
             const {topLatestSubscriptions} = this.getLastPaidSubscriptions(await this.subscriptionService.setStructureSubscription(subscriptions));
             const overview = this.calculateOverview(subscriptions);
-            const categoryBreakdown = this.analyticsService.categoryHistoruPayment(subscriptions, {period: 'all'}).sumCategoryPayment;
+            const categoryBreakdown = this.analyticsService.categoryHistoryPayment(subscriptions, {period: 'all'}).sumCategoryPayment;
             return {topLatestSubscriptions, overview, categoryBreakdown};
         } catch (error) {
             console.error(error.message);
@@ -27,7 +27,7 @@ module.exports = class DashboardService {
 
     getLastPaidSubscriptions(subscriptions) {
         subscriptions.sort((a, b) => a.nextPaymentDate - b.nextPaymentDate);
-        const topLatestSubscriptions = subscriptions.filter(subscription => subscription.activityStatus).slice(0, 3);
+        const topLatestSubscriptions = subscriptions.filter(subscription => subscription.activityStatus).slice(0, 4);
         return {topLatestSubscriptions, nextPayment: topLatestSubscriptions[0]};
     }
 

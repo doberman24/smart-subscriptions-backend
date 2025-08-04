@@ -51,12 +51,13 @@ module.exports = class AnalyticsService {
             const overview = this.calculateOverview(subscriptions, user.analyticsFilters);
             const topSubscriptions = this.getMaxPaidSub(subscriptions);
             const recurringPayments = await this.getRecurringSub(await getSubscriptionsList(userId));
-            const categoryBreakdown = this.categoryHistoruPayment(subscriptions, user.analyticsFilters).sumCategoryPayment;
-            const spendingOverTime = this.categoryHistoruPayment(subscriptions, user.analyticsFilters).sumDatePayment;
+            const categoryBreakdown = this.categoryHistoryPayment(subscriptions, user.analyticsFilters).sumCategoryPayment;
+            const spendingOverTime = this.categoryHistoryPayment(subscriptions, user.analyticsFilters).sumDatePayment;
+            const oneCategorySybscriptions = this.categoryHistoryPayment(subscriptions, user.analyticsFilters).oneCategorySybscriptions;
             const activeBreakdown = [
                 {category: 'active', amount: overview.activeSub},
                 {category: 'deactive', amount: overview.deactiveSub}
-            ]
+            ];
             
             return this.setStructureAnalytics(
                 {
@@ -64,9 +65,13 @@ module.exports = class AnalyticsService {
                     topSubscriptions, 
                     recurringPayments, 
                     overview,
-                    categoryBreakdown,
                     spendingOverTime,
-                    activeBreakdown,
+                    diagramm: {
+                        categoryBreakdown,
+                        activeBreakdown,
+                        oneCategorySybscriptions,
+                    },
+                    
                 }
             );
         } catch (error) {
@@ -113,10 +118,15 @@ module.exports = class AnalyticsService {
         return { activeSub, totalPayments: mainSum, averageMonth: Math.ceil(average), deactiveSub };
     }
 
-    categoryHistoruPayment(subscriptions, {period}) {
+    categoryHistoryPayment(subscriptions, filters) {
+        const {period, category} = filters;
         const categoryPayment = subscriptions.map(({category, paidHistory}) => ({category: category, amount: this.categoryCosts(paidHistory, period)}));
         categoryPayment.sort((a, b) => a.category.localeCompare(b.category));
+        
         let sumCategoryPayment = [];
+        let sumDatePayment = [];
+        let oneCategorySybscriptions = [];
+        
         for (let i = 0; i < categoryPayment.length; i++) {
             if (categoryPayment[i].category === categoryPayment[i + 1]?.category) {
                 categoryPayment[i + 1].amount += categoryPayment[i].amount;
@@ -127,7 +137,6 @@ module.exports = class AnalyticsService {
 
         const datePayment = subscriptions.flatMap(({paidHistory}) => paidHistory.map(({datePayment, amountPayment}) => ({datePayment, amountPayment})));
         datePayment.sort((a, b) => a.datePayment - b.datePayment);
-        let sumDatePayment = [];
         for (let i = 0; i < datePayment.length; i++) {
             if (datePayment[i].datePayment.toISOString().split('T')[0] === datePayment[i + 1]?.datePayment.toISOString().split('T')[0]) {
                 datePayment[i + 1].amountPayment += datePayment[i].amountPayment;
@@ -136,7 +145,29 @@ module.exports = class AnalyticsService {
             }
         }
 
-        return {sumCategoryPayment, sumDatePayment};
+        if (category !== 'all')
+            oneCategorySybscriptions = this.sumOneCategorySub(subscriptions, filters);
+
+
+        return {sumCategoryPayment, sumDatePayment, oneCategorySybscriptions};
+    }
+
+    sumOneCategorySub(subscriptions, filters) {
+
+        const lastDay = new Date();
+        if (filters.period !== 'all') {
+            let numPeriod = this.periodFilter[filters.period];
+            lastDay.setMonth(lastDay.getMonth() - numPeriod);
+        }
+
+        const result = subscriptions.map(({name, paidHistory}) => {
+            const amount = paidHistory.reduce((sum, {datePayment, amountPayment}) => {
+                return (datePayment >= lastDay) || (filters.period === 'all') ? sum + amountPayment : sum;
+            }, 0)
+            return {category: name, amount}
+        })
+
+        return result;
     }
 
     categoryCosts(paidHistory, period) {
@@ -164,16 +195,15 @@ module.exports = class AnalyticsService {
         return withoutCategoryAmount.slice(0, 5);
     }
 
-    async setStructureAnalytics ({filters, topSubscriptions, recurringPayments, overview, categoryBreakdown, spendingOverTime, activeBreakdown}) {
+    async setStructureAnalytics ({filters, topSubscriptions, recurringPayments, overview, diagramm, spendingOverTime,}) {
         const structureData = {
             filters,
             topSubscriptions: await this.subscriptionService.setStructureSubscription(topSubscriptions), 
             recurringPayments,
             overview,
-            categoryBreakdown,
+            diagramm,
             spendingOverTime,
             recommendations: this.recommendations,
-            activeBreakdown,
         }
         return structureData;
     };
