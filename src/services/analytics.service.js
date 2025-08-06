@@ -34,6 +34,10 @@ module.exports = class AnalyticsService {
         this.subscriptionService = new SubscriptionService();
     }
 
+    async getDetailsInfo(cardId, userId) {
+        return {cardId, userId};
+    }
+
     async getAnalytics(filters, userId) {
         try {
             if (!userId) {

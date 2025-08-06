@@ -130,7 +130,7 @@ module.exports = class SubscriptionService {
       }
       data.paidHistory = true;
     }
-    if (newData.paidStatus && oldData.paidStatus && (newData.nextPaymentDate > oldData.nextPaymentDate || newData.paidDate > oldData.paidDate)) {
+    if (newData.paidStatus && oldData.paidStatus && (newData.nextPaymentDate > oldData.nextPaymentDate && newData.paidDate > oldData.paidDate)) {
       if (newData.paidDate > oldData.paidDate && newData.paidDate <= newData.nextPaymentDate || newData.nextPaymentDate > oldData.nextPaymentDate) {
         data.paidHistory = true;
       }
