@@ -132,7 +132,7 @@ module.exports = class AnalyticsService {
 
     categoryHistoryPayment(subscriptions, filters) {
         const {period, category} = filters;
-        const categoryPayment = subscriptions.map(({category, paidHistory, name}) => ({category: category, amount: this.categoryCosts(paidHistory, period), name}));
+        const categoryPayment = subscriptions.map(({category, paidHistory, name}) => ({category: category, amount: this.categoryCosts(paidHistory, period)}));
         categoryPayment.sort((a, b) => a.category.localeCompare(b.category));
                 
         let sumCategoryPayment = [];
