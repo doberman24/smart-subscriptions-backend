@@ -26,11 +26,11 @@ module.exports = class DashboardService {
     }
 
     getLastPaidSubscriptions(subscriptions) {
-        subscriptions.sort((a, b) => a.nextPaymentDate - b.nextPaymentDate);
+        subscriptions.sort((a, b) => a?.nextPaymentDate - b?.nextPaymentDate);
         const topLatestSubscriptions = subscriptions.filter(subscription => subscription.activityStatus).slice(0, 4);
         return {topLatestSubscriptions, nextPayment: topLatestSubscriptions[0]};
     }
-
+    
     calculateOverview(subscriptions) {
         const activeSub = subscriptions.filter(sub => sub.activityStatus).length;
         const {nextPayment} = this.getLastPaidSubscriptions(subscriptions);
@@ -39,6 +39,6 @@ module.exports = class DashboardService {
             .flatMap(({paidHistory}) => paidHistory.map(({datePayment, amountPayment}) => ({datePayment, amountPayment})))
             .filter(({datePayment}) => datePayment.getFullYear() === today.getFullYear() && datePayment.getMonth() === today.getMonth())
             .reduce((sum, {amountPayment}) => sum += amountPayment, 0);
-        return {activeSub, nextPayment: nextPayment.nextPaymentDate, monthlySpending,};
+        return {activeSub, nextPayment: nextPayment?.nextPaymentDate, monthlySpending,};
     }
 }

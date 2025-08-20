@@ -212,7 +212,7 @@ module.exports = class AnalyticsService {
     }
 
     async getRecurringSub(subscriptions) {
-        let sortSubPayment = subscriptions.sort((a, b) => a.nextPaymentDate - b.nextPaymentDate);
+        let sortSubPayment = subscriptions.sort((a, b) => a?.nextPaymentDate - b?.nextPaymentDate);
         sortSubPayment = await this.subscriptionService.setStructureSubscription(sortSubPayment);
         const withoutCategoryAmount = sortSubPayment.map(({category, amount, ...sub}) => sub)
         return withoutCategoryAmount.slice(0, 5);

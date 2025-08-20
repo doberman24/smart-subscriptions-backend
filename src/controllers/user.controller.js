@@ -14,10 +14,16 @@ module.exports = class UserController {
   }
 
   async updateUserData(req, res) {
+    if (req.user.id === '6829dfc497c95a1f216e566d') {
+      this.response.message = 'В демонстрационном режиме нельзя вносить изменения.';
+      return res.status(200).json(this.response);
+    }
+
     if (Object.keys(req.body).length === 0) {
       this.response.message = 'Изменения не вносились. Сохранять нечего'; 
       return res.status(200).json(this.response);
     }
+    
     if (req.body.password !== undefined && req.body.passwordNew !== undefined && req.body.confirmPass !== undefined) {
       const user = await this.changePassword(req.user.id, req.body);
       if (user.message) {
