@@ -14,7 +14,7 @@ module.exports = class UserController {
   }
 
   async updateUserData(req, res) {
-    if (req.user.id === '6829dfc497c95a1f216e566d') {
+    if (req.user.id === '68a4bdbe0569cbfce09124cc') {
       this.response.message = 'В демонстрационном режиме нельзя вносить изменения.';
       return res.status(200).json(this.response);
     }

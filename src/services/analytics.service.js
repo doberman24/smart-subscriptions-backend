@@ -207,12 +207,16 @@ module.exports = class AnalyticsService {
     }
 
     getMaxPaidSub(sortSubscriptions) {
-        const sortSubAmount = sortSubscriptions.sort((a, b) => b.amount - a.amount);
+        const sortSubAmount = sortSubscriptions
+            .filter(({activityStatus}) => activityStatus)
+            .sort((a, b) => b.amount - a.amount);
         return sortSubAmount.slice(0, 5);
     }
 
     async getRecurringSub(subscriptions) {
-        let sortSubPayment = subscriptions.sort((a, b) => a?.nextPaymentDate - b?.nextPaymentDate);
+        let sortSubPayment = subscriptions
+            .filter(({activityStatus}) => activityStatus)
+            .sort((a, b) => a?.nextPaymentDate - b?.nextPaymentDate);
         sortSubPayment = await this.subscriptionService.setStructureSubscription(sortSubPayment);
         const withoutCategoryAmount = sortSubPayment.map(({category, amount, ...sub}) => sub)
         return withoutCategoryAmount.slice(0, 5);
