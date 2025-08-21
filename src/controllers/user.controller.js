@@ -52,6 +52,10 @@ module.exports = class UserController {
   }
 
   async deleteUserData(req, res) {
+    if (req.user.id === '68a4bdbe0569cbfce09124cc') {
+      this.response.message = 'В демонстрационном режиме нельзя вносить изменения.';
+      return res.status(200).json(this.response);
+    }
     const data = await this.userService.deleteUser(req.user.id);
     return res.json(data);    
   }
