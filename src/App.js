@@ -7,8 +7,8 @@ module.exports = class App {
         this.host = host;
         this.server = express();
         this.corsOptions = {
-            origin: url || '*',
-            credential: true,
+            origin: 'https://smart-subscriptions.ru',
+            credentials: true,
         }
         this.connectDB = connectDB;
         
