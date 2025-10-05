@@ -1,4 +1,6 @@
 const AuthService = require('../services/auth.service');
+const jwt = require('jsonwebtoken');
+const DecodingToken = require('../utils/decodingToken');
 
 module.exports = class AuthController {
     constructor() {
@@ -18,11 +20,31 @@ module.exports = class AuthController {
     };
 
     async login(req, res) {
-        const {email, password} = req.body;
-        if (!email || !password) {
+        const {login, password} = req.body;
+        if (!login || !password) {
             return res.status(401).json({error: 'Заполните все поля'});
         }
-        const response = await this.authService.loginService({email, password});
+        const response = await this.authService.loginService({login, password});
         return response.error ? res.status(403).json(response) : res.status(200).json(response);
     };
+
+    
+    async verifyEmail(req, res) {
+        const {mailToken} = req.query;
+        if (!mailToken || mailToken === 'null') {
+            return res.status(400).json({error: 'tokenError', message: 'Ошибка токена'});
+        }
+        const response = await this.authService.verifingMail(mailToken);
+        return response.error ? res.status(401).json(response) : res.status(200).json(response);
+    }
+
+    
+    async resendStatus(req, res) {
+        const headers = req.headers.authorization;
+        const { id, error } = new DecodingToken().decoding(headers);
+        if (error) return res.status(401).json(error); 
+        
+        const resendData = await this.authService.repeatSendMessage(id, req.method === 'POST');
+        return res.json(resendData);
+    }
 }

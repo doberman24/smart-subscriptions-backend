@@ -20,6 +20,8 @@ const userSchema = new mongoose.Schema({
         period: {type: String, default: 'month'},
         category: {type: String, default: 'all'},
     },
+    emailVerified: {type: Boolean, default: false},
+    lastSendTime: {type: Date, required: true, default: Date.now},
 });
 
 const UserModel = mongoose.model('User', userSchema);
@@ -30,9 +32,9 @@ const createUser = async (data) => {
 }
 
 const findUser = async (login) => {
-    if (login.includes('@')){
-        return await UserModel.findOne({email: login});
-    }
+    // if (login.includes('@')){
+    //     return await UserModel.findOne({email: login});
+    // }
     return await UserModel.findOne({login});
 }
 
