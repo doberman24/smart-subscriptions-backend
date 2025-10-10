@@ -16,6 +16,8 @@ const userSchema = new mongoose.Schema({
     updatedAt: {type: Date, default: null},
     twoFactorAuth: {type: Boolean, default: false},
     lastPasswordChange: {type: Date, default: null},
+    resetPasswordToken: {type: String, default: ''},
+    resetPasswordExpires: {type: Date, default: null}, 
     analyticsFilters: {
         period: {type: String, default: 'month'},
         category: {type: String, default: 'all'},

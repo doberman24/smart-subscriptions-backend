@@ -47,4 +47,39 @@ module.exports = class AuthController {
         const resendData = await this.authService.repeatSendMessage(id, req.method === 'POST');
         return res.json(resendData);
     }
+
+    async sendRecoveryPass(req, res) {
+        const {login} = req.body;
+        if (!login) {
+            return res.status(401).json({error: 'Заполните все поля'});
+        }
+        const response = await this.authService.sendRecovery(login);
+        // console.log(response);
+        return response.error ? res.status(401).json(response) : res.status(200).json(response);
+    }
+
+    async forgotPassword(req, res) {
+        const {mailToken} = req.query;
+        if (!mailToken || mailToken === 'null') {
+            return res.status(400).json({error: 'tokenError', message: 'Ошибка токена'});
+        }
+        const response = await this.authService.checkPasswordToken(mailToken);
+        return response.error ? res.status(401).json(response) : res.status(200).json(response);
+    }
+
+    async resetPassword(req, res) {
+        const {password, confirmPass, token} = req.body;
+        if (!password || !confirmPass) {
+            return res.status(401).json({error: 'Заполните все поля'});
+        }
+        if (password !== confirmPass) {
+            return res.status(401).json({error: 'Пароли не совпадают'});
+        }
+        if (!token || token === 'null') {
+            return res.status(400).json({error: 'tokenError', message: 'Ошибка токена'});
+        }
+
+        const response =  await this.authService.resetPassUser(req.body);
+        return response.error ? res.status(403).json(response) : res.status(200).json(response);
+    }
 }

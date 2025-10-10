@@ -47,4 +47,38 @@ module.exports = class SendMessage {
         await this.transporter.sendMail(mail);
     }
 
+    async sendPasswordResetMail(to, resetToken) {
+        const mail = {
+            from: `"Smart Subscriptions" <${process.env.mail_domain}>`,
+            to,
+            subject: 'Сброс пароля',
+            text: `Запрос на сброс пароля: ${process.env.CLIENT_URL}/reset-password?mailToken=${resetToken}`,
+            html: `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Сброс пароля</title>
+                </head>
+                <body style="font-family: Arial, sans-serif; line-height: 1.5; color: #1e1e2f;">
+                    <div style="max-width: 800px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
+                        <h2 style="color: #4f46e5;">Сброс пароля</h2>
+                        <p>Поступил запрос на сброс пароля для аккаунта, связанного с данным адресом электронной почты.</p>
+                        <p>Для создания нового пароля перейдите по ссылке ниже. Ссылка действительна в течение ограниченного времени.</p>
+                        <p style="text-align: center; margin: 30px 0;">
+                            <a href="${process.env.CLIENT_URL}/reset-password?mailToken=${resetToken}" style="background-color: #4f46e5; color: #fff; padding: 12px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">Сбросить пароль</a>
+                        </p>
+                        <p>Если кнопка не работает, используйте ссылку:</p>
+                        <p style="word-break: break-all;">${process.env.CLIENT_URL}/reset-password?mailToken=${resetToken}</p>
+                        <hr>
+                        <p style="font-size: 12px; color: #6c6f81;">Если запрос на сброс пароля не выполнялся, игнорируйте это письмо. Текущий пароль останется без изменений.</p>
+                    </div>
+                </body>
+                </html>
+            `,
+        };
+
+        await this.transporter.sendMail(mail);
+    }
+
 }

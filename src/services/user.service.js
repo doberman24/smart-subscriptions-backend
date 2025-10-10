@@ -36,6 +36,11 @@ module.exports = class UserService {
         changeDataUser.password = hashPassword;
         changeDataUser.lastPasswordChange = lastPasswordChange;
       }
+      if (changeDataUser.email) {
+        changeDataUser.email = changeDataUser.email.toLowerCase();
+        changeDataUser.emailVerified = false;
+      }
+      console.log(changeDataUser);
       this.changeData = await updateData(id, changeDataUser);
       return this.setStructureUser(this.changeData);
     } catch (error) {
