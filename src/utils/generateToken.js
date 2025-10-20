@@ -8,7 +8,7 @@ module.exports = class GenerateToken {
 
     generateAccessToken(id) {
         const payload = { id };
-        return this.jwt.sign(payload, process.env.SECRET_KEY, {expiresIn: '24h'});
+        return this.jwt.sign(payload, process.env.SECRET_KEY, {expiresIn: '3d'});
     }
 
     generateMailToken(id) {

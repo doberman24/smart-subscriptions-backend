@@ -7,11 +7,12 @@ module.exports = class UserService {
     this.changeData = {};
   }
 
-  async getUserData(id) {
+  async getUserData(id, localTz) {
     try {
       if (!id) {
         return {error: 'Ошибка. Некорректный ID пользователя'};
       }
+      if (localTz) await updateData(id, {timeZone: localTz});
       this.userData = await findUserById(id);
       return this.setStructureUser(this.userData);
     } catch (error) {

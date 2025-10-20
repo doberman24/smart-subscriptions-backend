@@ -7,7 +7,7 @@ module.exports = class UserController {
   }
 
   async getUserData(req, res) {
-    const user = await this.userService.getUserData(req.user.id);
+    const user = await this.userService.getUserData(req.user.id, req.query.localTz);
     if (user.error) return res.status(403).json(user);
     this.response.userData = user;
     return res.status(200).json(this.response);

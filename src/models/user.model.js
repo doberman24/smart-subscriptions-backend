@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema({
     smsReminders: {type: Boolean, default: false},
     reminderDaysBefore: {type: Number, default: 3},
     preferredHour: {type: String, default: '10:00'},
+    timeZone: {type: String, default: 'UTC'},
     createdAt: {type: Date, required: true, default: Date.now},
     updatedAt: {type: Date, default: null},
     twoFactorAuth: {type: Boolean, default: false},
