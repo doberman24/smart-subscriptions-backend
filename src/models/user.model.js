@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
     name: {type: String, default: ''},
     avatarUrl: {type: String, default: ''},
     reminders: {type: Boolean, default: false},
-    emailReminders: {type: Boolean, default: false},
+    emailReminders: {type: Boolean, default: true},
     smsReminders: {type: Boolean, default: false},
     reminderDaysBefore: {type: Number, default: 3},
     preferredHour: {type: String, default: '10:00'},
@@ -35,9 +35,6 @@ const createUser = async (data) => {
 }
 
 const findUser = async (login) => {
-    // if (login.includes('@')){
-    //     return await UserModel.findOne({email: login});
-    // }
     return await UserModel.findOne({login});
 }
 
@@ -57,7 +54,6 @@ const deleteData = async (id) => {
     const objectId = new mongoose.Types.ObjectId(id);
     await UserModel.deleteOne({_id: objectId});
     await SubscriptionModel.deleteMany({userId: objectId});
-    // await NotificationModel.deleteMany({id});
     return await UserModel.findById(objectId);
 }
 

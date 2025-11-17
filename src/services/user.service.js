@@ -1,10 +1,12 @@
 const { findUserById, updateData, deleteData } = require("../models/user.model")
 const bcrypt = require('bcrypt');
+const NotificationService = require('./notification.service');
 
 module.exports = class UserService {
   constructor() {
     this.userData = {};
     this.changeData = {};
+    this.notificationService = new NotificationService();
   }
 
   async getUserData(id, localTz) {
@@ -12,8 +14,12 @@ module.exports = class UserService {
       if (!id) {
         return {error: 'Ошибка. Некорректный ID пользователя'};
       }
-      if (localTz) await updateData(id, {timeZone: localTz});
-      this.userData = await findUserById(id);
+      if (localTz) {
+        this.userData = await updateData(id, {timeZone: localTz});
+        await this.notificationService.changeOptionsUser(this.userData);
+      } else {
+        this.userData = await findUserById(id);
+      }
       return this.setStructureUser(this.userData);
     } catch (error) {
       console.error(error.message);
@@ -41,8 +47,14 @@ module.exports = class UserService {
         changeDataUser.email = changeDataUser.email.toLowerCase();
         changeDataUser.emailVerified = false;
       }
-      console.log(changeDataUser);
+
       this.changeData = await updateData(id, changeDataUser);
+      
+      const remindValue = ['reminders', 'emailReminders', 'smsReminders', 'reminderDaysBefore', 'preferredHour'];
+      if (remindValue.some(key => key in changeDataUser)) {
+        await this.notificationService.changeOptionsUser(this.changeData);
+      }
+      
       return this.setStructureUser(this.changeData);
     } catch (error) {
       console.error(error.message);
@@ -55,6 +67,7 @@ module.exports = class UserService {
       if (!id) {
         return {error: 'Ошибка. Некорректный ID пользователя'};
       }
+      await this.notificationService.deleteTask(null, id);
       return await deleteData(id);
     } catch (error) {
       console.error(error.message);
@@ -70,6 +83,7 @@ module.exports = class UserService {
         name: notStructUser.name ? notStructUser.name : notStructUser.login,
         email: notStructUser.email,
         avatarUrl: notStructUser.avatarUrl,
+        emailVerified: notStructUser.emailVerified,
       },
       notifications: {
         reminders: notStructUser.reminders,

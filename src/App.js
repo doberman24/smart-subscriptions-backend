@@ -13,7 +13,7 @@ module.exports = class App {
         }
         this.connectDB = connectDB;
         
-        connectDB.connect();
+        this.connectDB.connect();
         this.initMiddlewares();
         this.initRoutes(routes);
     };

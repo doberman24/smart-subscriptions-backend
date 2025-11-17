@@ -1,3 +1,4 @@
+const NotificationService = require('./notification.service');
 const {
   createSubscription, 
   getSubscriptionsList, 
@@ -8,6 +9,7 @@ const {
 
 module.exports = class SubscriptionService {
   constructor() {
+    this.notificationService = new NotificationService();
     this.subscriptionsData = [];
     this.message = '';
   };
@@ -20,7 +22,8 @@ module.exports = class SubscriptionService {
         amountPayment: data.amount,
       }
     ];
-    await createSubscription(data);
+    const newSubscription = await createSubscription(data);
+    await this.notificationService.addTask(userId, newSubscription);
     this.subscriptionsData = await getSubscriptionsList(userId);
     this.message = 'Подписка успешно добавлена';
     return {subscriptionsData: await this.setStructureSubscription(this.subscriptionsData), message: this.message};
@@ -70,7 +73,13 @@ module.exports = class SubscriptionService {
       };
       this.setPaid(data, newData, oldData);
 
-      await updateSubscription(idCard, idUser, data);
+      const newUpdateSubscription =  await updateSubscription(idCard, idUser, data);
+      if (
+        newUpdateSubscription.nextPaymentDate.toISOString() !== oldSub[0].nextPaymentDate.toISOString() || 
+        newUpdateSubscription.activityStatus !== oldSub[0].activityStatus
+      ) {
+        await this.notificationService.updateTask(idUser, newUpdateSubscription)
+      }
       this.subscriptionsData = await getSubscriptionsList(idUser);
       return await this.setStructureSubscription(this.subscriptionsData);
     } catch (error) {
@@ -85,6 +94,7 @@ module.exports = class SubscriptionService {
         return {error: 'Ошибка поиска подписки'};
       }
       this.subscriptionsData = await deleteSubscription(idCard, idUser);
+      await this.notificationService.deleteTask(idCard);
       return await this.setStructureSubscription(this.subscriptionsData);
     } catch (error) {
       console.error(error.message);
@@ -104,7 +114,7 @@ module.exports = class SubscriptionService {
       subscription = await getOneSubscription(subscription._id, subscription.userId);
     }
     if (subscription.paidDate >= subscription.nextPaymentDate) {
-      await updateSubscription(
+      const newUpdateSubscription = await updateSubscription(
         subscription._id, 
         subscription.userId, 
         {
@@ -112,6 +122,7 @@ module.exports = class SubscriptionService {
           nextPaymentDate: this.checkRecurrence(subscription.nextPaymentDate, subscription.recurrence),
         }
       );
+      await this.notificationService.updateTask(newUpdateSubscription.userId.toString(), newUpdateSubscription);
       subscription = await getOneSubscription(subscription._id, subscription.userId);
     }
 

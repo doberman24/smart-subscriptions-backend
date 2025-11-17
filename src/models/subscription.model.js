@@ -30,6 +30,7 @@ const SubscriptionModel = mongoose.model('Subscription', subscriptionSchema);
 const createSubscription = async (data) => {
     const subscription = new SubscriptionModel(data);
     await subscription.save();
+    return subscription;
 };
 
 const getSubscriptionsList = async (id) => {
@@ -56,7 +57,7 @@ const updateSubscription = async (idCard, idUser, updateFields) => {
                 }
         }
     }
-    await SubscriptionModel.findOneAndUpdate(
+    return await SubscriptionModel.findOneAndUpdate(
         {_id: objectCardId, userId: objectUserId},
         query,            
         {new: true}
