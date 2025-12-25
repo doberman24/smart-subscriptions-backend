@@ -12,10 +12,13 @@ module.exports = class AuthService {
         this.sendMessage = new SendMessage();
     };
 
-    async regService(userData) {
-        userData.password = await bcrypt.hash(userData.password, 10);
-        userData.login = userData.login.toLowerCase();
-        userData.email = userData.email.toLowerCase();
+    async regService(data) {
+        const userData = {
+            login: data.login.toLowerCase(), 
+            email: data.email.toLowerCase(), 
+            password: await bcrypt.hash(data.password, 10),
+            role: 'user', 
+        };
         const userFind = await findUser(userData.login);
         if(!userFind) {
             await createUser(userData);

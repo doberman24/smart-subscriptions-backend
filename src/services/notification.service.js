@@ -69,7 +69,8 @@ module.exports = class NotificationService {
 
     async changeOptionsUser(user) {
         try {
-            const subscriptions = await getSubscriptionsList(user.id);
+            const userId = user.id || user._id.toString();
+            const subscriptions = await getSubscriptionsList(userId);
             const limit = 10;
             let queue = [];
             
@@ -77,7 +78,7 @@ module.exports = class NotificationService {
                 const sendDate = this.agendaNotificationDate(subscription.nextPaymentDate, user);
                 const job = async () => {
                     return await this.agendaJobs.updateOne(
-                        {'data.userId': user.id, 'data.subscriptionId': subscription.id, lastFinishedAt: {$exists: false}},
+                        {'data.userId': userId, 'data.subscriptionId': subscription.id, lastFinishedAt: {$exists: false}},
                         {$set: {
                             'data.sendDate': sendDate,
                             'data.channel': [...(user.emailReminders ? ['email'] : []), ...(user.smsReminders ? ['sms'] : [])],

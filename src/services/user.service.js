@@ -84,6 +84,7 @@ module.exports = class UserService {
         email: notStructUser.email,
         avatarUrl: notStructUser.avatarUrl,
         emailVerified: notStructUser.emailVerified,
+        role: notStructUser.role,
       },
       notifications: {
         reminders: notStructUser.reminders,

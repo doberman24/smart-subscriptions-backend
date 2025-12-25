@@ -25,7 +25,10 @@ const userSchema = new mongoose.Schema({
     },
     emailVerified: {type: Boolean, default: false},
     lastSendTime: {type: Date, required: true, default: Date.now},
+    role: {type: String, default: 'user', enum: ['user', 'admin']},
 });
+
+userSchema.index({ role: 1 });
 
 const UserModel = mongoose.model('User', userSchema);
 
@@ -34,15 +37,26 @@ const createUser = async (data) => {
     await user.save();
 }
 
+const getUsersList = async () => {
+    return await UserModel.find().select('_id login').lean();
+}
+
 const findUser = async (login) => {
     return await UserModel.findOne({login});
 }
 
-const findUserById = async (id) => {
+const findUserById = async (id, admin = null) => {
+    if(admin) return await UserModel.findById(id).select('-password -resetPasswordToken -resetPasswordExpires -analyticsFilters -__v').lean();
     return await UserModel.findById(id);
 }
 
 const updateData = async (id, updateFields) => {
+    if (updateFields.role !== undefined) {
+        const user = await findUserById(id);
+        if (user.role !== 'admin') {
+            delete updateFields.role;
+        }
+    }
     return await UserModel.findOneAndUpdate(
         {_id: id},
         {$set: updateFields},
@@ -57,4 +71,12 @@ const deleteData = async (id) => {
     return await UserModel.findById(objectId);
 }
 
-module.exports = { createUser, findUser, findUserById, updateData, deleteData };
+const updateDataAdmin = async (id, updateFields) => {
+    return await UserModel.findOneAndUpdate(
+        {_id: id},
+        {$set: updateFields},
+        {new: true}
+    ).select('-password -resetPasswordToken -resetPasswordExpires -analyticsFilters -__v').lean();
+}
+
+module.exports = { createUser, findUser, getUsersList, findUserById, updateData, deleteData, updateDataAdmin };
