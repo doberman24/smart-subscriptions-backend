@@ -130,10 +130,11 @@ module.exports = class SubscriptionService {
   }
 
   setPaid (data, newData, oldData) {
-    if (newData.paidStatus && !oldData.paidStatus) {
-      if (newData.paidDate === oldData.paidDate) {
-        data.paidDate = new Date();
-      }
+    const isChangePaidStatus = newData.paidStatus && !oldData.paidStatus;
+    const isNotChangePaidStatus = newData.paidStatus && oldData.paidStatus;
+
+    if (isChangePaidStatus) {
+      if(newData.paidDate === oldData.paidDate) data.paidDate = new Date();
       if (newData.nextPaymentDate === oldData.nextPaymentDate) {
         data.nextPaymentDate = this.checkRecurrence(
           new Date(data.nextPaymentDate), 
@@ -141,9 +142,15 @@ module.exports = class SubscriptionService {
       }
       data.paidHistory = true;
     }
-    if (newData.paidStatus && oldData.paidStatus && (newData.nextPaymentDate > oldData.nextPaymentDate && newData.paidDate > oldData.paidDate)) {
-      if (newData.paidDate > oldData.paidDate && newData.paidDate <= newData.nextPaymentDate || newData.nextPaymentDate > oldData.nextPaymentDate) {
-        data.paidHistory = true;
+
+    if (isNotChangePaidStatus) {
+      const isChangeNextPaid = newData.nextPaymentDate > oldData.nextPaymentDate;
+      const isChangePaidDate = newData.paidDate > oldData.paidDate;
+      
+      if (isChangeNextPaid && isChangePaidDate) {
+        if (newData.paidDate <= newData.nextPaymentDate) {
+          data.paidHistory = true;
+        }
       }
     }  
   }
