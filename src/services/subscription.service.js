@@ -1,3 +1,4 @@
+const { findUserById } = require("../models/user.model")
 const NotificationService = require('./notification.service');
 const {
   createSubscription, 
@@ -26,7 +27,7 @@ module.exports = class SubscriptionService {
     await this.notificationService.addTask(userId, newSubscription);
     this.subscriptionsData = await getSubscriptionsList(userId);
     this.message = 'Подписка успешно добавлена';
-    return {subscriptionsData: await this.setStructureSubscription(this.subscriptionsData), message: this.message};
+    return {subscriptionsData: await this.setStructureSubscription(this.subscriptionsData, userId), message: this.message};
   };
 
   async getSubscriptions(userId) {
@@ -35,7 +36,7 @@ module.exports = class SubscriptionService {
         return {error: 'Ошибка. Некорректный ID пользователя'};
       }
       this.subscriptionsData = await getSubscriptionsList(userId);
-      return await this.setStructureSubscription(this.subscriptionsData);
+      return await this.setStructureSubscription(this.subscriptionsData, userId);
     } catch (error) {
       console.error(error.message);
       return {error: 'Ошибка доступа к данным пользователя'};
@@ -48,7 +49,7 @@ module.exports = class SubscriptionService {
         return {error: 'Ошибка поиска подписки'};
       }
       this.subscriptionsData = await getOneSubscription(idCard, idUser);
-      return await this.setStructureSubscription([this.subscriptionsData]);
+      return await this.setStructureSubscription([this.subscriptionsData], idUser);
     } catch (error) {
       console.error(error.message);
       return {error: 'Ошибка доступа к данным'};
@@ -81,7 +82,7 @@ module.exports = class SubscriptionService {
         await this.notificationService.updateTask(idUser, newUpdateSubscription)
       }
       this.subscriptionsData = await getSubscriptionsList(idUser);
-      return await this.setStructureSubscription(this.subscriptionsData);
+      return await this.setStructureSubscription(this.subscriptionsData, idUser);
     } catch (error) {
       console.error(error.message);
       return {error: 'Ошибка доступа к данным'};
@@ -95,26 +96,27 @@ module.exports = class SubscriptionService {
       }
       this.subscriptionsData = await deleteSubscription(idCard, idUser);
       await this.notificationService.deleteTask(idCard);
-      return await this.setStructureSubscription(this.subscriptionsData);
+      return await this.setStructureSubscription(this.subscriptionsData, idUser);
     } catch (error) {
       console.error(error.message);
       return {error: 'Ошибка доступа к данным'};
     }
   };
 
-  async checkValidDataSub(subscription) {
+  async checkValidDataSub(subscription, reminder) {
     const todayDate = new Date();
+    const {reminders, reminderDaysBefore} = reminder;
+
+    if (reminders) todayDate.setDate(todayDate.getDate() + reminderDaysBefore);
 
     if (subscription.nextPaymentDate < todayDate && subscription.paidStatus) {
-      await updateSubscription(subscription._id, subscription.userId, {paidStatus: false});
-      subscription = await getOneSubscription(subscription._id, subscription.userId);
+      subscription = await updateSubscription(subscription._id, subscription.userId, {paidStatus: false});
     }
     if (subscription.nextPaymentDate > todayDate && !subscription.paidStatus) {
-      await updateSubscription(subscription._id, subscription.userId, {paidStatus: true});
-      subscription = await getOneSubscription(subscription._id, subscription.userId);
+      subscription = await updateSubscription(subscription._id, subscription.userId, {paidStatus: true});
     }
     if (subscription.paidDate >= subscription.nextPaymentDate) {
-      const newUpdateSubscription = await updateSubscription(
+      subscription = await updateSubscription(
         subscription._id, 
         subscription.userId, 
         {
@@ -122,8 +124,7 @@ module.exports = class SubscriptionService {
           nextPaymentDate: this.checkRecurrence(subscription.nextPaymentDate, subscription.recurrence),
         }
       );
-      await this.notificationService.updateTask(newUpdateSubscription.userId.toString(), newUpdateSubscription);
-      subscription = await getOneSubscription(subscription._id, subscription.userId);
+      await this.notificationService.updateTask(subscription.userId.toString(), subscription);
     }
 
     return subscription;
@@ -155,9 +156,12 @@ module.exports = class SubscriptionService {
     }  
   }
 
-  async setStructureSubscription(subscriptions) {
+  async setStructureSubscription(subscriptions, idUser) {
+    const user = await findUserById(idUser);
+    const reminder = {reminders: user.reminders, reminderDaysBefore: user.reminderDaysBefore};
+
     const structSubscription = await Promise.all(subscriptions.map(async (item) => {
-      item = await this.checkValidDataSub(item);
+      item = await this.checkValidDataSub(item, reminder);
       return {
         id: item._id,
         name: item.name,
@@ -168,6 +172,7 @@ module.exports = class SubscriptionService {
         activityStatus: item.activityStatus,
         paidStatus: item.paidStatus,
         paidDate: item.paidDate,
+        paidHistory: item.paidHistory,
       }
     }));
     return structSubscription;

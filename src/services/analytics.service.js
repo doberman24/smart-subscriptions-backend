@@ -63,7 +63,7 @@ module.exports = class AnalyticsService {
             const subscriptions = await this.setSortSubscriptions(userId, user.analyticsFilters);
             const overview = this.calculateOverview(subscriptions, user.analyticsFilters);
             const topSubscriptions = this.getMaxPaidSub(await getSubscriptionsList(userId));
-            const recurringPayments = await this.getRecurringSub(await getSubscriptionsList(userId));
+            const recurringPayments = await this.getRecurringSub(await getSubscriptionsList(userId), userId);
             const categoryBreakdown = this.categoryHistoryPayment(subscriptions, user.analyticsFilters).sumCategoryPayment;
             const spendingOverTime = this.categoryHistoryPayment(subscriptions, user.analyticsFilters).sumDatePayment;
             const oneCategorySybscriptions = this.categoryHistoryPayment(subscriptions, user.analyticsFilters).oneCategorySybscriptions;
@@ -74,7 +74,8 @@ module.exports = class AnalyticsService {
             
             return this.setStructureAnalytics(
                 {
-                    filters: user.analyticsFilters, 
+                    filters: user.analyticsFilters,
+                    userId, 
                     topSubscriptions, 
                     recurringPayments, 
                     overview,
@@ -213,19 +214,19 @@ module.exports = class AnalyticsService {
         return sortSubAmount.slice(0, 5);
     }
 
-    async getRecurringSub(subscriptions) {
+    async getRecurringSub(subscriptions, userId) {
         let sortSubPayment = subscriptions
             .filter(({activityStatus}) => activityStatus)
             .sort((a, b) => a?.nextPaymentDate - b?.nextPaymentDate);
-        sortSubPayment = await this.subscriptionService.setStructureSubscription(sortSubPayment);
+        sortSubPayment = await this.subscriptionService.setStructureSubscription(sortSubPayment, userId);
         const withoutCategoryAmount = sortSubPayment.map(({category, amount, ...sub}) => sub)
         return withoutCategoryAmount.slice(0, 5);
     }
 
-    async setStructureAnalytics ({filters, topSubscriptions, recurringPayments, overview, diagramm, spendingOverTime,}) {
+    async setStructureAnalytics ({filters, userId, topSubscriptions, recurringPayments, overview, diagramm, spendingOverTime,}) {
         const structureData = {
             filters,
-            topSubscriptions: await this.subscriptionService.setStructureSubscription(topSubscriptions), 
+            topSubscriptions: await this.subscriptionService.setStructureSubscription(topSubscriptions, userId), 
             recurringPayments,
             overview,
             diagramm,
